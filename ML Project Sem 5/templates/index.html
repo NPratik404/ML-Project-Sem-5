@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Disease Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="prediction-card">
+            <div class="logo">
+                <i class="fas fa-stethoscope"></i>
+                <h1>Test My Disease</h1>
+            </div>
+            <nav class="nav">
+                <a href="#" class="nav-link active" data-section="home">Home</a>
+                <a href="#" class="nav-link" data-section="about">About</a>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Section -->
+            <div id="home-section" class="content-section active">
+            <div class="content-wrapper">
+                <div class="hero-section">
+                    <div class="hero-content">
+                        <h2 class="hero-title">AI-Powered Disease Prediction</h2>
+                        <p class="hero-subtitle">Select your symptoms and get instant predictions using advanced machine learning</p>
+                    </div>
+                    <div class="hero-animation">
+                        <div class="pulse-circle"></div>
+                        <div class="pulse-circle delay-1"></div>
+                        <div class="pulse-circle delay-2"></div>
+                    </div>
+                </div>
+
+                <!-- Prediction Form -->
+                <div class="prediction-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clipboard-list"></i> Symptom Checker</h3>
+                        <p>Select all symptoms you're currently experiencing</p>
+                    </div>
+                    
+                    <form id="predictionForm" action="/predict" method="POST" class="prediction-form">
+                        <div class="symptoms-grid">
+                            {% for symptom in symptoms %}
+                            <div class="symptom-item">
+                                <input type="checkbox" id="{{ symptom }}" name="{{ symptom }}" class="symptom-checkbox">
+                                <label for="{{ symptom }}" class="symptom-label">
+                                    <span class="symptom-icon">
+                                        {% if 'fever' in symptom %}
+                                            <i class="fas fa-thermometer-half"></i>
+                                        {% elif 'cough' in symptom %}
+                                            <i class="fas fa-lungs"></i>
+                                        {% elif 'headache' in symptom %}
+                                            <i class="fas fa-head-side-virus"></i>
+                                        {% elif 'chest' in symptom %}
+                                            <i class="fas fa-heartbeat"></i>
+                                        {% elif 'breath' in symptom %}
+                                            <i class="fas fa-wind"></i>
+                                        {% elif 'nausea' in symptom %}
+                                            <i class="fas fa-dizzy"></i>
+                                        {% elif 'vomiting' in symptom %}
+                                            <i class="fas fa-vomit"></i>
+                                        {% elif 'diarrhea' in symptom %}
+                                            <i class="fas fa-toilet"></i>
+                                        {% elif 'abdominal' in symptom %}
+                                            <i class="fas fa-belly"></i>
+                                        {% elif 'dizziness' in symptom %}
+                                            <i class="fas fa-spinner"></i>
+                                        {% elif 'weight' in symptom %}
+                                            <i class="fas fa-weight"></i>
+                                        {% elif 'thirst' in symptom %}
+                                            <i class="fas fa-tint"></i>
+                                        {% elif 'urination' in symptom %}
+                                            <i class="fas fa-tint"></i>
+                                        {% elif 'pale' in symptom %}
+                                            <i class="fas fa-palette"></i>
+                                        {% else %}
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                        {% endif %}
+                                    </span>
+                                    <span class="symptom-text">{{ symptom.replace('_', ' ').title() }}</span>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" id="clearBtn" class="btn btn-secondary">
+                                <i class="fas fa-eraser"></i> Clear All
+                            </button>
+                            <button type="submit" id="predictBtn" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Predict Disease
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Available Diseases -->
+                <div class="diseases-card">
+                    <h3><i class="fas fa-list-check"></i> Diseases We Can Predict</h3>
+                    <div class="diseases-grid">
+                        {% for disease in diseases %}
+                        <div class="disease-item">
+                            <i class="fas fa-virus"></i>
+                            <span>{{ disease }}</span>
+                        </div>
+                        {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- About Section -->
+            <div id="about-section" class="content-section">
+                <div class="about-section">
+                    <div class="about-hero">
+                        <h2>About MedPredict</h2>
+                        <p>An AI-powered disease prediction system using Naive Bayes classification</p>
+                    </div>
+
+                    <div class="about-content">
+                        <div class="about-card">
+                            <div class="card-icon">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h3>How It Works</h3>
+                            <p>Our system uses a Naive Bayes classifier trained on medical data to predict diseases based on symptoms. The algorithm analyzes the probability of each disease given the symptoms you provide.</p>
+                        </div>
+
+                        <div class="about-card">
+                            <div class="card-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <h3>Dataset</h3>
+                            <p>We use a comprehensive dataset of 10 common diseases with their associated symptoms, including Influenza, Common Cold, Diabetes, Hypertension, Asthma, Pneumonia, Bronchitis, Migraine, Anemia, and Gastroenteritis.</p>
+                        </div>
+
+                        <div class="about-card">
+                            <div class="card-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <h3>Accuracy & Limitations</h3>
+                            <p>While our AI model provides predictions with confidence scores, it's important to remember that this is for educational purposes only. Always consult healthcare professionals for medical advice.</p>
+                        </div>
+
+                        <div class="about-card">
+                            <div class="card-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <h3>Educational Purpose</h3>
+                            <p>This project demonstrates machine learning concepts in healthcare. It showcases how AI can assist in preliminary symptom analysis, but should never replace professional medical consultation.</p>
+                        </div>
+                    </div>
+
+                    <div class="tech-stack">
+                        <h3>Technology Stack</h3>
+                        <div class="tech-items">
+                            <div class="tech-item">
+                                <i class="fab fa-python"></i>
+                                <span>Python</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Scikit-learn</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fab fa-html5"></i>
+                                <span>HTML5</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fab fa-css3-alt"></i>
+                                <span>CSS3</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fab fa-js"></i>
+                                <span>JavaScript</span>
+                            </div>
+                            <div class="tech-item">
+                                <i class="fas fa-flask"></i>
+                                <span>Flask</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            <div id="result-section" class="content-section">
+                <div class="result-section">
+                    <div class="result-card">
+                        <div class="result-header">
+                            <div class="result-icon">
+                                <i class="fas fa-diagnoses"></i>
+                            </div>
+                            <h2>Prediction Result</h2>
+                        </div>
+                        
+                        <div class="result-content">
+                            <div class="prediction-result">
+                                <div class="disease-name" id="result-disease">Disease Name</div>
+                                <div class="confidence-level">
+                                    <span class="confidence-label">Confidence:</span>
+                                    <span class="confidence-value" id="result-confidence">0%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" id="confidence-fill" style="width: 0%"></div>
+                            </div>
+                            
+                            <div class="selected-symptoms">
+                                <h4><i class="fas fa-list"></i> Selected Symptoms:</h4>
+                                <div class="symptoms-list" id="selected-symptoms-list">
+                                    <!-- Symptoms will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="result-actions">
+                            <button onclick="showSection('home'); clearForm();" class="btn btn-primary">
+                                <i class="fas fa-redo"></i> Try Again
+                            </button>
+                            <button onclick="window.print()" class="btn btn-secondary">
+                                <i class="fas fa-print"></i> Print Result
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Disclaimer -->
+                    <div class="disclaimer-card">
+                        <div class="disclaimer-header">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h4>Important Disclaimer</h4>
+                        </div>
+                        <div class="disclaimer-content">
+                            <p>This prediction is for educational purposes only and should not be considered as medical advice. Always consult with a qualified healthcare professional for proper diagnosis and treatment.</p>
+                            <ul>
+                                <li>This AI system is not a substitute for professional medical consultation</li>
+                                <li>Results may not be 100% accurate</li>
+                                <li>Seek immediate medical attention for serious symptoms</li>
+                                <li>Emergency situations require calling emergency services</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Section -->
+            <div id="error-section" class="content-section">
+                <div class="error-section">
+                    <div class="error-card">
+                        <div class="error-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <h2>Oops! Something went wrong</h2>
+                        <p class="error-message" id="error-message">An error occurred</p>
+                        <div class="error-actions">
+                            <button onclick="showSection('home'); clearForm();" class="btn btn-primary">
+                                <i class="fas fa-home"></i> Go Home
+                            </button>
+                            <button onclick="history.back()" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Go Back
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p><i class="fas fa-info-circle"></i> This is for educational purposes only. Always consult a healthcare professional.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Analyzing symptoms...</p>
+        </div>
+    </div>
+
+    <script>
+        // Global function for navigation
+        function showSection(sectionName) {
+            try {
+                // Hide all sections
+                const sections = document.querySelectorAll('.content-section');
+                if (sections.length === 0) {
+                    console.error('No content sections found');
+                    return;
+                }
+                
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Show selected section
+                const targetSection = document.getElementById(sectionName + '-section');
+                if (targetSection) {
+                    targetSection.classList.add('active');
+                } else {
+                    console.error('Section not found:', sectionName + '-section');
+                    return;
+                }
+                
+                // Update navigation
+                const navLinks = document.querySelectorAll('.nav-link');
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                });
+                
+                const activeLink = document.querySelector(`[data-section="${sectionName}"]`);
+                if (activeLink) {
+                    activeLink.classList.add('active');
+                }
+            } catch (error) {
+                console.error('Error in showSection:', error);
+            }
+        }
+
+        // Global function to clear form
+        function clearForm() {
+            document.querySelectorAll('.symptom-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        }
+
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing...');
+
+            // Navigation click handlers
+            const navLinks = document.querySelectorAll('.nav-link');
+            if (navLinks.length > 0) {
+                navLinks.forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const section = this.getAttribute('data-section');
+                        if (section) {
+                            showSection(section);
+                        }
+                    });
+                });
+            } else {
+                console.error('No navigation links found');
+            }
+
+            // Handle form submission with AJAX
+            const predictionForm = document.getElementById('predictionForm');
+            if (predictionForm) {
+                predictionForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Show loading overlay
+                    const loadingOverlay = document.getElementById('loadingOverlay');
+                    if (loadingOverlay) {
+                        loadingOverlay.style.display = 'flex';
+                    }
+                    
+                    // Collect form data
+                    const symptoms = {};
+                    const symptomCheckboxes = document.querySelectorAll('.symptom-checkbox');
+                    symptomCheckboxes.forEach(checkbox => {
+                        symptoms[checkbox.name] = checkbox.checked ? 1 : 0;
+                    });
+                    
+                    console.log('Submitting symptoms:', symptoms);
+                    
+                    // Make AJAX request
+                    fetch('/api/predict', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ symptoms: symptoms })
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Prediction response:', data);
+                        
+                        // Hide loading overlay
+                        if (loadingOverlay) {
+                            loadingOverlay.style.display = 'none';
+                        }
+                        
+                        if (data.success) {
+                            // Update result section
+                            const diseaseElement = document.getElementById('result-disease');
+                            const confidenceElement = document.getElementById('result-confidence');
+                            const confidenceFill = document.getElementById('confidence-fill');
+                            
+                            if (diseaseElement) diseaseElement.textContent = data.disease;
+                            if (confidenceElement) confidenceElement.textContent = data.confidence + '%';
+                            if (confidenceFill) confidenceFill.style.width = data.confidence + '%';
+                            
+                            // Update selected symptoms
+                            const selectedSymptoms = [];
+                            symptomCheckboxes.forEach(checkbox => {
+                                if (checkbox.checked) {
+                                    selectedSymptoms.push(checkbox.name.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()));
+                                }
+                            });
+                            
+                            const symptomsList = document.getElementById('selected-symptoms-list');
+                            if (symptomsList) {
+                                symptomsList.innerHTML = selectedSymptoms.map(symptom => 
+                                    `<span class="symptom-tag"><i class="fas fa-check"></i> ${symptom}</span>`
+                                ).join('');
+                            }
+                            
+                            // Show result section
+                            showSection('result');
+                        } else {
+                            // Show error
+                            const errorMessage = document.getElementById('error-message');
+                            if (errorMessage) {
+                                errorMessage.textContent = data.message;
+                            }
+                            showSection('error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Prediction error:', error);
+                        
+                        // Hide loading overlay
+                        if (loadingOverlay) {
+                            loadingOverlay.style.display = 'none';
+                        }
+                        
+                        // Show error
+                        const errorMessage = document.getElementById('error-message');
+                        if (errorMessage) {
+                            errorMessage.textContent = 'An error occurred: ' + error.message;
+                        }
+                        showSection('error');
+                    });
+                });
+            } else {
+                console.error('Prediction form not found');
+            }
+
+            // Clear form functionality
+            const clearBtn = document.getElementById('clearBtn');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function() {
+                    document.querySelectorAll('.symptom-checkbox').forEach(checkbox => {
+                        checkbox.checked = false;
+                    });
+                });
+            } else {
+                console.error('Clear button not found');
+            }
+            
+            console.log('Initialization complete');
+        });
+    </script>
+</body>
+</html>
